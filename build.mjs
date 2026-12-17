@@ -84,8 +84,8 @@ const favicon = "data:image/svg+xml," + encodeURIComponent(
 // ---------- CSS / JS ----------
 const darkTokens = "--bg:#0E1126;--surface:#171B38;--ink:#ECEEFF;--muted:#A9AFD6;--edge:#4A54A8;--line2:#4A54A8;--accent:#8E99FF;--on-accent:#0E1126;--t0b:#4A2A25;--t0f:#FF9C8A;--t1b:#4A3B12;--t1f:#FFD35E;--t2b:#1F4025;--t2f:#8CE07A;--t3b:#14403F;--t3f:#66E0D3;--t4b:#1E3066;--t4f:#8FB2FF;--t5b:#35266B;--t5f:#B7A0FF;--t6b:#55204A;--t6f:#FF9AD6;--t7b:#2B3150;--t7f:#B4BCE6;";
 const fonts =
-  `@font-face{font-family:Figtree;font-style:normal;font-weight:400 800;font-display:block;src:url(data:font/woff2;base64,${read("src/figtree.woff2").toString("base64")}) format("woff2")}` +
-  `@font-face{font-family:Unbounded;font-style:normal;font-weight:700;font-display:block;src:url(data:font/woff2;base64,${read("src/unbounded.woff2").toString("base64")}) format("woff2")}`;
+  `@font-face{font-family:Figtree;font-style:normal;font-weight:400 800;font-display:swap;src:url(data:font/woff2;base64,${read("src/figtree.woff2").toString("base64")}) format("woff2")}` +
+  `@font-face{font-family:Unbounded;font-style:normal;font-weight:700;font-display:swap;src:url(data:font/woff2;base64,${read("src/unbounded.woff2").toString("base64")}) format("woff2")}`;
 const baseCss = read("src/base.css").toString().replaceAll("/*DARK*/", darkTokens);
 const minCss = (...parts) => transformSync(parts.join("\n"), { loader: "css", minify: true }).code;
 const homeCss = minCss(baseCss, read("src/home.css").toString());
