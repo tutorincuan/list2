@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://list-tutorincuan.pages.dev/sitemap.xml
