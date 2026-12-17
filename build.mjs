@@ -2,6 +2,7 @@
 // Membaca games.csv + site.json + folder icons/, lalu menulis semua halaman ke dist/.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readdirSync } from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { transformSync } from "esbuild";
 
@@ -163,8 +164,11 @@ if (iconFiles.size) {
   for (const g of games) {
     const s = slug(g.name), src = iconFiles.get(s);
     if (!src) continue;
-    await sharp(src).resize(112, 112, { fit: "cover" }).webp({ quality: 82 }).toFile(path.join(DIST, "icons", s + ".webp"));
-    usedIcons.set(s, true);
+    const buf = await sharp(src).resize(112, 112, { fit: "cover" }).webp({ quality: 82 }).toBuffer();
+    // Nama file memuat hash isinya, jadi aman di-cache 1 tahun: ikon baru = nama baru.
+    const file = `${s}.${createHash("sha256").update(buf).digest("hex").slice(0, 8)}.webp`;
+    writeFileSync(path.join(DIST, "icons", file), buf);
+    usedIcons.set(s, file);
   }
 }
 
@@ -173,7 +177,7 @@ let eager = 0;
 const tiles = games.map((g) => {
   const c = pubColor.get(g.pub), has = !!g.link, s = slug(g.name);
   const art = usedIcons.has(s)
-    ? `<img src="/icons/${s}.webp" alt="" width="56" height="56" decoding="async" loading="${eager++ < 8 ? "eager" : "lazy"}">`
+    ? `<img src="/icons/${usedIcons.get(s)}" alt="" width="56" height="56" decoding="async" loading="${eager++ < 8 ? "eager" : "lazy"}">`
     : pixelIcon(g.name);
   const name = has
     ? `<a href="${esc(g.link)}" target="_blank" rel="noopener noreferrer nofollow sponsored"><span class="nm">${esc(g.name)}</span><span class="sr"> (buka di tab baru)</span></a>`
@@ -319,7 +323,7 @@ writeFileSync(path.join(DIST, "_headers"),
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 /icons/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=31536000, immutable
 `);
 
 // ---------- daftar nama file ikon ----------
