@@ -1,6 +1,6 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const q = $("q"), clr = $("clr"), key = $("key"), pub = $("pub"), lnk = $("lnk");
+  const q = $("q"), clr = $("clr"), key = $("key"), pub = $("pub");
   const st = $("st"), em = $("empty"), e1 = $("e1"), rst = $("rst"), list = $("list");
 
   const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -46,10 +46,10 @@
 
   function apply() {
     const toks = fold(q.value).split(/\s+/).filter(Boolean);
-    const pv = pub.value, only = lnk.checked;
+    const pv = pub.value;
     let shown = 0;
     for (const r of rows) {
-      const ok = toks.every((t) => r.hay.includes(t)) && (!pv || r.p === pv) && (!only || r.link);
+      const ok = toks.every((t) => r.hay.includes(t)) && (!pv || r.p === pv) ;
       r.li.hidden = !ok;
       if (ok) {
         shown++;
@@ -57,7 +57,7 @@
         r.ph = paint(r.pp, r.p, toks, r.ph);
       }
     }
-    const active = toks.length || pv || only;
+    const active = toks.length || pv;
     st.textContent = active ? shown + " dari " + total + " aplikasi" : total + " aplikasi";
     em.hidden = shown > 0;
     if (!shown) {
@@ -69,7 +69,7 @@
   }
 
   function reset() {
-    q.value = ""; pub.value = ""; lnk.checked = false;
+    q.value = ""; pub.value = "";
     apply();
     q.focus();
   }
@@ -77,7 +77,6 @@
   q.addEventListener("input", apply);
   q.addEventListener("keydown", (e) => { if (e.key === "Escape" && q.value) { q.value = ""; apply(); } });
   pub.addEventListener("change", apply);
-  lnk.addEventListener("change", apply);
   clr.addEventListener("click", () => { q.value = ""; apply(); q.focus(); });
   rst.addEventListener("click", reset);
   document.addEventListener("keydown", (e) => {
@@ -87,6 +86,6 @@
     e.preventDefault();
     q.focus();
   });
-  window.addEventListener("pageshow", () => { if (q.value || pub.value || lnk.checked) apply(); });
-  if (q.value || pub.value || lnk.checked) apply();
+  window.addEventListener("pageshow", () => { if (q.value || pub.value) apply(); });
+  if (q.value || pub.value) apply();
 })();

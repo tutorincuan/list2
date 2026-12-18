@@ -18,8 +18,8 @@ const ICON_DIR = process.env.ICONS_DIR || r("icons");
 const games = read("games.csv").toString("utf8")
   .split(/\r?\n/).slice(1)
   .map((line) => {
-    const [, name = "", pub = "", ...rest] = line.split(",");
-    return { name: name.trim(), pub: pub.trim(), link: rest.join(",").trim() };
+    const [name = "", pub = "", ...rest] = line.split(",");
+    return { name: name.trim(), pub: pub.trim() || "Lainnya", link: rest.join(",").trim() };
   })
   .filter((g) => g.name);
 
@@ -205,7 +205,6 @@ const homeBody = `${bar("/", false)}
 </div>
 <div class="filters">
 <label class="sel"><span class="sr">Publisher</span><select id="pub"><option value="">Semua publisher (${P})</option>${options}</select><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
-<label class="chk"><input type="checkbox" id="lnk"><span class="pill"><svg class="tick" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8.5l3.2 3.2L13 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Ada link</span></label>
 <p class="st" id="st" role="status">${N} aplikasi</p>
 </div>
 <ul class="grid" id="list" role="list">${tiles}</ul>
@@ -214,7 +213,7 @@ const homeBody = `${bar("/", false)}
 <p class="e2">Coba kata lain, atau tampilkan semua aplikasi lagi.</p>
 <button type="button" class="btn" id="rst">Tampilkan semua</button>
 </div>
-<p class="hint">Tombol Buka membuka link undangan di tab baru.</p>
+<p class="hint">Tombol Buka membuka link di tab baru.</p>
 </main>
 ${footer()}`;
 
@@ -229,9 +228,9 @@ sizes["index.html"] = shell({
 const ABOUT = textPage("/tentang/", "Tentang situs ini",
   `Katalog ${N} aplikasi game penghasil uang dari ${P} publisher, disusun supaya mudah dicari dan dibuka.`,
   `<h2>Isi situs</h2>
-<p>Setiap kartu di beranda adalah satu aplikasi. Kamu bisa mencari berdasarkan nama aplikasi atau nama publisher, menyaring satu publisher saja, dan menampilkan hanya aplikasi yang sudah punya link undangan.</p>
+<p>Setiap kartu di beranda adalah satu aplikasi. Kamu bisa mencari berdasarkan nama aplikasi atau nama publisher, menyaring satu publisher saja.</p>
 <h2>Link undangan</h2>
-<p>Tombol Buka mengarah ke link undangan (referral) milik pengelola situs. Aplikasi tanpa tombol belum punya link. Penjelasan lengkapnya ada di halaman <a class="u" href="/disclaimer/">Disclaimer</a>.</p>
+<p>Tombol Buka mengarah ke link undangan (referral) milik pengelola situs, atau ke halaman aplikasinya. Penjelasan lengkapnya ada di halaman <a class="u" href="/disclaimer/">Disclaimer</a>.</p>
 <h2>Pengelola</h2>
 <p>Daftar ini disusun dan dikelola secara manual oleh pengelola situs. Saran aplikasi, laporan link rusak, atau pertanyaan lain bisa dikirim lewat halaman <a class="u" href="/kontak/">Kontak</a>.</p>
 <h2>Yang tidak dilakukan situs ini</h2>
@@ -248,7 +247,7 @@ const DISC = textPage("/disclaimer/", "Disclaimer",
 <h2>Masuk daftar bukan rekomendasi</h2>
 <p>Sebuah aplikasi ada di daftar ini bukan berarti pengelola merekomendasikannya, menjaminnya, atau memastikan aplikasi itu membayar. Daftar ini hanya memudahkan kamu menemukan dan membuka aplikasinya.</p>
 <h2>Link undangan</h2>
-<p>Tombol Buka mengarah ke link undangan (referral) milik pengelola. Jika kamu mendaftar lewat link itu, pengelola dapat memperoleh bonus dari aplikasi terkait. Situs ini tidak memungut biaya dari kamu, dan kamu bebas mencari aplikasinya sendiri tanpa lewat link tersebut.</p>
+<p>Tombol Buka mengarah ke link undangan (referral) milik pengelola, atau ke halaman aplikasinya. Jika kamu mendaftar lewat link undangan, pengelola dapat memperoleh bonus dari aplikasi terkait. Situs ini tidak memungut biaya dari kamu, dan kamu bebas mencari aplikasinya sendiri tanpa lewat link tersebut.</p>
 <h2>Tidak berafiliasi</h2>
 <p>Situs ini tidak berafiliasi dengan, didukung, atau disponsori oleh pengembang aplikasi mana pun. Nama aplikasi, nama publisher, dan logo adalah milik masing-masing pemiliknya dan dipakai hanya untuk menunjukkan aplikasi yang dimaksud.</p>
 <h2>Hati-hati saat memakai aplikasi</h2>
