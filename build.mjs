@@ -29,6 +29,8 @@ const pubColor = new Map(pubs.map((p, i) => [p, i % 8]));
 const pubCount = new Map(pubs.map((p) => [p, games.filter((g) => g.pub === p).length]));
 const pubsSorted = [...pubs].sort((a, b) => a.localeCompare(b, "id", { sensitivity: "base" }));
 const N = games.length, P = pubs.length, L = games.filter((g) => g.link).length;
+// Urutan tampil: abjad A-Z menurut nama aplikasi (warna publisher tetap dihitung dari urutan sheet).
+games.sort((a, b) => a.name.localeCompare(b.name, "id", { sensitivity: "base" }));
 
 // ---------- ikon asli dari folder icons/ ----------
 // Nama file bebas asal cocok dengan nama aplikasi: "Ocean Merge.png", "ocean-merge.webp", "ocean_merge.jpg".
