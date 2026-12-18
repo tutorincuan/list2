@@ -191,7 +191,7 @@ const homeBody = `${bar("/", false)}
 <main>
 <div class="top">
 <h1>${SITE.name}</h1>
-<p class="lead">${N} aplikasi game dari ${P} publisher. Ketik nama aplikasi atau publisher, daftar langsung menyempit.</p>
+<p class="lead">${N} aplikasi game dari ${P} publisher. Ketik huruf atau nama, aplikasi yang cocok langsung naik ke atas.</p>
 <p class="warn">Penghasilan tidak dijamin dan berbeda untuk tiap orang. <a class="u" href="/disclaimer/">Baca disclaimer</a> sebelum mendaftar.</p>
 </div>
 <div class="sbar" role="search">
@@ -207,12 +207,12 @@ const homeBody = `${bar("/", false)}
 <label class="sel"><span class="sr">Publisher</span><select id="pub"><option value="">Semua publisher (${P})</option>${options}</select><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
 <p class="st" id="st" role="status">${N} aplikasi</p>
 </div>
-<ul class="grid" id="list" role="list">${tiles}</ul>
 <div class="empty" id="empty" hidden>
 <p class="e1" id="e1">Tidak ada aplikasi yang cocok.</p>
-<p class="e2">Coba kata lain, atau tampilkan semua aplikasi lagi.</p>
+<p class="e2">Coba huruf atau kata lain.</p>
 <button type="button" class="btn" id="rst">Tampilkan semua</button>
 </div>
+<ul class="grid" id="list" role="list">${tiles}</ul>
 <p class="hint">Tombol Buka membuka link di tab baru.</p>
 </main>
 ${footer()}`;
@@ -228,7 +228,7 @@ sizes["index.html"] = shell({
 const ABOUT = textPage("/tentang/", "Tentang situs ini",
   `Katalog ${N} aplikasi game penghasil uang dari ${P} publisher, disusun supaya mudah dicari dan dibuka.`,
   `<h2>Isi situs</h2>
-<p>Setiap kartu di beranda adalah satu aplikasi. Kamu bisa mencari berdasarkan nama aplikasi atau nama publisher, menyaring satu publisher saja.</p>
+<p>Setiap kartu di beranda adalah satu aplikasi. Ketik huruf atau nama aplikasi atau publisher, dan aplikasi yang cocok naik ke atas. Kamu juga bisa menyaring satu publisher saja.</p>
 <h2>Link undangan</h2>
 <p>Tombol Buka mengarah ke link undangan (referral) milik pengelola situs, atau ke halaman aplikasinya. Penjelasan lengkapnya ada di halaman <a class="u" href="/disclaimer/">Disclaimer</a>.</p>
 <h2>Pengelola</h2>

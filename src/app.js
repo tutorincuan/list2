@@ -3,67 +3,53 @@
   const q = $("q"), clr = $("clr"), key = $("key"), pub = $("pub");
   const st = $("st"), em = $("empty"), e1 = $("e1"), rst = $("rst"), list = $("list");
 
-  const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const esc = (s) => s.replace(/[&<>]/g, (c) => (c === "&" ? "&amp;" : c === "<" ? "&lt;" : "&gt;"));
 
-  const rows = [...list.children].map((li) => {
+  const rows = [...list.children].map((li, i) => {
     const n = li.dataset.n, p = li.dataset.p;
-    return {
-      li, n, p,
-      nm: li.querySelector(".nm"), pp: li.querySelector(".p"),
-      hay: fold(n + " " + p), link: li.dataset.l === "1",
-      nh: null, ph: null,
-    };
+    return { li, i, n, p, nf: fold(n), pf: fold(p), nm: li.querySelector(".nm"), pp: li.querySelector(".p"), nh: "", ph: "" };
   });
   const total = rows.length;
 
-  // Tandai bagian teks yang cocok dengan kata yang diketik.
-  function mark(text, toks) {
-    if (!toks.length) return null;
-    const f = fold(text);
-    if (f.length !== text.length) return null;
-    const m = new Uint8Array(f.length);
-    for (const t of toks) {
-      let i = f.indexOf(t);
-      while (i > -1) { m.fill(1, i, i + t.length); i = f.indexOf(t, i + 1); }
-    }
-    let out = "", on = false;
-    for (let i = 0; i < text.length; i++) {
-      const hit = m[i] === 1;
-      if (hit !== on) { out += hit ? "<mark>" : "</mark>"; on = hit; }
-      out += esc(text[i]);
-    }
-    return on ? out + "</mark>" : out;
+  // Tandai satu bagian teks (mulai dari idx, panjang len). idx < 0 berarti tanpa tanda.
+  function html(text, idx, len) {
+    if (idx < 0) return "";
+    return esc(text.slice(0, idx)) + "<mark>" + esc(text.slice(idx, idx + len)) + "</mark>" + esc(text.slice(idx + len));
+  }
+  function paint(r, key, el, text, idx, len) {
+    const h = html(text, idx, len);
+    if (h === r[key]) return;
+    r[key] = h;
+    if (h) el.innerHTML = h; else el.textContent = text;
   }
 
-  function paint(el, text, toks, prev) {
-    const html = mark(text, toks);
-    const next = html === null ? "" : html;
-    if (next === prev) return prev;
-    if (html === null) el.textContent = text; else el.innerHTML = html;
-    return next;
-  }
-
+  // Urutan: 0 nama diawali kata ketikan, 1 kata lain di nama diawali ketikan,
+  // 2 ketikan ada di dalam nama, 3 ketikan ada di publisher, 4 tidak cocok.
   function apply() {
-    const toks = fold(q.value).split(/\s+/).filter(Boolean);
-    const pv = pub.value;
-    let shown = 0;
+    const qv = fold(q.value.trim()), pv = pub.value;
+    let shown = 0, hits = 0;
     for (const r of rows) {
-      const ok = toks.every((t) => r.hay.includes(t)) && (!pv || r.p === pv) ;
+      const ok = !pv || r.p === pv;
       r.li.hidden = !ok;
-      if (ok) {
-        shown++;
-        r.nh = paint(r.nm, r.n, toks, r.nh);
-        r.ph = paint(r.pp, r.p, toks, r.ph);
+      if (!ok) continue;
+      shown++;
+      let tier = 4, ni = -1, pi = -1;
+      if (qv && r.nf.length === r.n.length && r.pf.length === r.p.length) {
+        if (r.nf.startsWith(qv)) { tier = 0; ni = 0; }
+        else if ((ni = r.nf.indexOf(" " + qv)) > -1) { tier = 1; ni++; }
+        else if ((ni = r.nf.indexOf(qv)) > -1) tier = 2;
+        else if ((pi = r.pf.indexOf(qv)) > -1) tier = 3;
+        if (tier < 4 && tier !== 3) pi = -1;
       }
+      if (tier < 4) hits++;
+      r.li.style.order = qv ? tier * 100 + r.i : r.i;
+      paint(r, "nh", r.nm, r.n, ni, qv.length);
+      paint(r, "ph", r.pp, r.p, pi, qv.length);
     }
-    const active = toks.length || pv;
-    st.textContent = active ? shown + " dari " + total + " aplikasi" : total + " aplikasi";
-    em.hidden = shown > 0;
-    if (!shown) {
-      const v = q.value.trim();
-      e1.textContent = v ? "Tidak ada aplikasi untuk “" + v + "”." : "Tidak ada aplikasi dengan filter ini.";
-    }
+    st.textContent = qv ? hits + " cocok" : pv ? shown + " dari " + total + " aplikasi" : total + " aplikasi";
+    em.hidden = !(qv && !hits);
+    if (qv && !hits) e1.textContent = "Tidak ada aplikasi untuk \u201C" + q.value.trim() + "\u201D.";
     clr.hidden = !q.value;
     key.hidden = !!q.value;
   }
